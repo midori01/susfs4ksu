@@ -2405,7 +2405,7 @@ index ccef6d6b4..4ea7b174c 100644
  				gup_flags, &page, &vma, NULL);
  		if (ret <= 0) {
 diff --git a/scripts/kallsyms.c b/scripts/kallsyms.c
-index ff8cce175..3caf7a597 100644
+index ff8cce175..dc2ba0075 100644
 --- a/scripts/kallsyms.c
 +++ b/scripts/kallsyms.c
 @@ -87,11 +87,12 @@ static int token_profit[0x10000];
@@ -2422,7 +2422,7 @@ index ff8cce175..3caf7a597 100644
  	exit(1);
  }
  
-@@ -102,6 +103,527 @@ static char *sym_name(const struct sym_entry *s)
+@@ -102,6 +103,529 @@ static char *sym_name(const struct sym_entry *s)
  
  static bool is_ignored_symbol(const char *name, char type)
  {
@@ -2944,13 +2944,15 @@ index ff8cce175..3caf7a597 100644
 +		"throne_tracker_mutex",
 +		"track_throne",
 +		"volumedown_pressed_count",
++		"susfs_fake_bootconfig_value",
++		"susfs_bootconfig_fake_list",
 +		NULL
 +	};
 +
  	/* Symbol names that exactly match to the following are ignored.*/
  	static const char * const ignored_symbols[] = {
  		/*
-@@ -158,6 +680,11 @@ static bool is_ignored_symbol(const char *name, char type)
+@@ -158,6 +682,11 @@ static bool is_ignored_symbol(const char *name, char type)
  
  	const char * const *p;
  
@@ -2962,7 +2964,7 @@ index ff8cce175..3caf7a597 100644
  	for (p = ignored_symbols; *p; p++)
  		if (!strcmp(name, *p))
  			return true;
-@@ -892,6 +1419,7 @@ int main(int argc, char **argv)
+@@ -892,6 +1421,7 @@ int main(int argc, char **argv)
  			{"absolute-percpu", no_argument, &absolute_percpu, 1},
  			{"base-relative",   no_argument, &base_relative,   1},
  			{"lto-clang",       no_argument, &lto_clang,       1},
