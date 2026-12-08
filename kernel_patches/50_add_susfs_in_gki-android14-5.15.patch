@@ -2421,7 +2421,7 @@ index 08a3213ba..50772f69c 100644
  				gup_flags, &page, &vma, NULL);
  		if (ret <= 0) {
 diff --git a/scripts/kallsyms.c b/scripts/kallsyms.c
-index bfac62a73..a8a6bc0e4 100644
+index bfac62a73..a359beb6a 100644
 --- a/scripts/kallsyms.c
 +++ b/scripts/kallsyms.c
 @@ -67,11 +67,12 @@ static int token_profit[0x10000];
@@ -2974,7 +2974,7 @@ index bfac62a73..a8a6bc0e4 100644
  
 +	if (ksu_susfs_symbol_hide)
 +		for (p = ksu_susfs_prefixes; *p; p++)
-+			if (!strncmp(name, *p, strlen(*p)))
++			if (!strcmp(name, *p))
 +				return true;
 +
  	for (p = ignored_symbols; *p; p++)
