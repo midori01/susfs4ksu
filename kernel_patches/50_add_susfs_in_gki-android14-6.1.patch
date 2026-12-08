@@ -2405,7 +2405,7 @@ index ccef6d6b4..4ea7b174c 100644
  				gup_flags, &page, &vma, NULL);
  		if (ret <= 0) {
 diff --git a/scripts/kallsyms.c b/scripts/kallsyms.c
-index ff8cce175..770931c99 100644
+index ff8cce175..596077d5a 100644
 --- a/scripts/kallsyms.c
 +++ b/scripts/kallsyms.c
 @@ -87,11 +87,12 @@ static int token_profit[0x10000];
@@ -2422,7 +2422,7 @@ index ff8cce175..770931c99 100644
  	exit(1);
  }
  
-@@ -102,6 +103,529 @@ static char *sym_name(const struct sym_entry *s)
+@@ -102,6 +103,533 @@ static char *sym_name(const struct sym_entry *s)
  
  static bool is_ignored_symbol(const char *name, char type)
  {
@@ -2502,6 +2502,7 @@ index ff8cce175..770931c99 100644
 +		"default_non_root_profile.0",
 +		"default_root_profile",
 +		"disable_seccomp",
++		"do_check_fastbootd",
 +		"do_check_safemode",
 +		"do_disable_escape_to_root",
 +		"do_get_allow_list",
@@ -2659,6 +2660,7 @@ index ff8cce175..770931c99 100644
 +		"ksu_install_su_fd",
 +		"ksu_install_sulog_fd",
 +		"ksu_ioctl_handlers",
++		"ksu_is_fastbootd_requested",
 +		"ksu_is_init_rc_hook_enabled",
 +		"ksu_is_input_hook_enabled",
 +		"ksu_is_safe_mode",
@@ -2864,8 +2866,10 @@ index ff8cce175..770931c99 100644
 +		"susfs_add_sus_type",
 +		"susfs_add_sus_type._rs",
 +		"susfs_alloc_non_unshare_ksu_vfsmnt",
++		"susfs_bootconfig_fake_list",
 +		"susfs_enable_log",
 +		"susfs_extra_works",
++		"susfs_fake_bootconfig_value",
 +		"susfs_fake_cmdline_or_bootconfig_seqlock",
 +		"susfs_fake_qstr_name",
 +		"susfs_get_current_sid",
@@ -2944,15 +2948,15 @@ index ff8cce175..770931c99 100644
 +		"throne_tracker_mutex",
 +		"track_throne",
 +		"volumedown_pressed_count",
-+		"susfs_fake_bootconfig_value",
-+		"susfs_bootconfig_fake_list",
++		"volumeup_pressed_count",
 +		NULL
 +	};
++
 +
  	/* Symbol names that exactly match to the following are ignored.*/
  	static const char * const ignored_symbols[] = {
  		/*
-@@ -158,6 +682,11 @@ static bool is_ignored_symbol(const char *name, char type)
+@@ -158,6 +686,11 @@ static bool is_ignored_symbol(const char *name, char type)
  
  	const char * const *p;
  
@@ -2964,7 +2968,7 @@ index ff8cce175..770931c99 100644
  	for (p = ignored_symbols; *p; p++)
  		if (!strcmp(name, *p))
  			return true;
-@@ -892,6 +1421,7 @@ int main(int argc, char **argv)
+@@ -892,6 +1425,7 @@ int main(int argc, char **argv)
  			{"absolute-percpu", no_argument, &absolute_percpu, 1},
  			{"base-relative",   no_argument, &base_relative,   1},
  			{"lto-clang",       no_argument, &lto_clang,       1},
