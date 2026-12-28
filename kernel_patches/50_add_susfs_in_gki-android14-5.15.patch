@@ -3468,7 +3468,7 @@ index a2abcff4b..ce1969039 100644
  	LSM_HOOK_INIT(secctx_to_secid, selinux_secctx_to_secid),
  	LSM_HOOK_INIT(release_secctx, selinux_release_secctx),
 diff --git a/security/selinux/selinuxfs.c b/security/selinux/selinuxfs.c
-index 13be7826a..e4d895d66 100644
+index 13be7826a..342bf24d5 100644
 --- a/security/selinux/selinuxfs.c
 +++ b/security/selinux/selinuxfs.c
 @@ -43,6 +43,21 @@
@@ -3493,15 +3493,14 @@ index 13be7826a..e4d895d66 100644
  enum sel_inos {
  	SEL_ROOT_INO = 2,
  	SEL_LOAD,	/* load policy */
-@@ -227,11 +242,27 @@ static int sel_open_handle_status(struct inode *inode, struct file *filp)
+@@ -227,11 +242,26 @@ static int sel_open_handle_status(struct inode *inode, struct file *filp)
  	struct selinux_fs_info *fsi = file_inode(filp)->i_sb->s_fs_info;
  	struct page    *status = selinux_kernel_status_page(fsi->state);
  
 +#ifdef CONFIG_KSU_SUSFS
 +	if (likely(current_uid().val >= 10000 && ksu_selinux_hide_running)) {
-+		void *data = fake_status;
-+		if (data) {
-+			filp->private_data = data;
++		if (READ_ONCE(fake_status)) {
++			WRITE_ONCE(filp->private_data, fake_status);
 +			return 0;
 +		}
 +	}
@@ -3514,14 +3513,14 @@ index 13be7826a..e4d895d66 100644
  
 +#ifdef CONFIG_KSU_SUSFS
 +	if (static_branch_unlikely(&fake_status_initialize_key)) {
-+		if (!fake_status)
++		if (!READ_ONCE(fake_status))
 +			initialize_fake_status();
 +	}
 +#endif // #ifdef CONFIG_KSU_SUSFS
  	return 0;
  }
  
-@@ -710,6 +741,53 @@ static ssize_t sel_write_context(struct file *file, char *buf, size_t size)
+@@ -710,6 +740,53 @@ static ssize_t sel_write_context(struct file *file, char *buf, size_t size)
  	return length;
  }
  
@@ -3575,7 +3574,7 @@ index 13be7826a..e4d895d66 100644
  static ssize_t sel_read_checkreqprot(struct file *filp, char __user *buf,
  				     size_t count, loff_t *ppos)
  {
-@@ -858,18 +936,29 @@ static const struct file_operations sel_transition_ops = {
+@@ -858,18 +935,29 @@ static const struct file_operations sel_transition_ops = {
   * Remaining nodes use transaction based IO methods like nfsd/nfsctl.c
   */
  static ssize_t sel_write_access(struct file *file, char *buf, size_t size);
@@ -3605,7 +3604,7 @@ index 13be7826a..e4d895d66 100644
  };
  
  static ssize_t selinux_transaction_write(struct file *file, const char __user *buf, size_t size, loff_t *pos)
-@@ -957,6 +1046,66 @@ static ssize_t sel_write_access(struct file *file, char *buf, size_t size)
+@@ -957,6 +1045,66 @@ static ssize_t sel_write_access(struct file *file, char *buf, size_t size)
  	return length;
  }
  
