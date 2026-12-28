@@ -3470,7 +3470,7 @@ index 497b989f0..9e59e5aa2 100644
  	LSM_HOOK_INIT(secctx_to_secid, selinux_secctx_to_secid),
  	LSM_HOOK_INIT(release_secctx, selinux_release_secctx),
 diff --git a/security/selinux/selinuxfs.c b/security/selinux/selinuxfs.c
-index 13be7826a..e4d895d66 100644
+index 13be7826a..fcecf7faa 100644
 --- a/security/selinux/selinuxfs.c
 +++ b/security/selinux/selinuxfs.c
 @@ -43,6 +43,21 @@
@@ -3501,9 +3501,8 @@ index 13be7826a..e4d895d66 100644
  
 +#ifdef CONFIG_KSU_SUSFS
 +	if (likely(current_uid().val >= 10000 && ksu_selinux_hide_running)) {
-+		void *data = fake_status;
-+		if (data) {
-+			filp->private_data = data;
++		if (READ_ONCE(fake_status)) {
++			WRITE_ONCE(filp->private_data, fake_status);
 +			return 0;
 +		}
 +	}
@@ -3516,10 +3515,11 @@ index 13be7826a..e4d895d66 100644
  
 +#ifdef CONFIG_KSU_SUSFS
 +	if (static_branch_unlikely(&fake_status_initialize_key)) {
-+		if (!fake_status)
++		if (!READ_ONCE(fake_status))
 +			initialize_fake_status();
 +	}
 +#endif // #ifdef CONFIG_KSU_SUSFS
++
  	return 0;
  }
  
