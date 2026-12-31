@@ -4086,7 +4086,7 @@ index 67cd9087..88614491 100644
          free_module_rc();
      }
 diff --git a/kernel/selinux/rules.c b/kernel/selinux/rules.c
-index 434ea1a6..090c9c12 100644
+index ae65a1fb..0dbae184 100644
 --- a/kernel/selinux/rules.c
 +++ b/kernel/selinux/rules.c
 @@ -27,17 +27,17 @@ extern int avc_ss_reset(u32 seqno);
@@ -4114,18 +4114,15 @@ index 434ea1a6..090c9c12 100644
  #endif
      selinux_xfrm_notify_policyload();
  }
-@@ -84,10 +84,6 @@ void apply_kernelsu_rules()
- 
-     db = &pol->policydb;
+@@ -164,15 +164,13 @@ void apply_kernelsu_rules()
+         goto out_unlock;
+     }
  
 -    pol->latest_granting = old_pol->latest_granting + 1;
 -    if (!ksu_set_original_types(db, backup_sepolicy ? &backup_sepolicy->policydb : NULL, pol->latest_granting))
 -        pr_warn("failed to save original type metadata, use backup lookups\n");
 -
-     ksu_type(db, KERNEL_SU_DOMAIN, "domain");
-     ksu_permissive(db, KERNEL_SU_DOMAIN);
-     ksu_typeattribute(db, KERNEL_SU_DOMAIN, "mlstrustedsubject");
-@@ -167,7 +163,9 @@ void apply_kernelsu_rules()
+     rcu_assign_pointer(selinux_state.policy, pol);
      synchronize_rcu();
      ksu_destroy_sepolicy(old_pol);
  
@@ -4136,9 +4133,9 @@ index 434ea1a6..090c9c12 100644
  out_unlock:
      mutex_unlock(&selinux_state.policy_mutex);
  }
-@@ -522,15 +520,11 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
-         cmd_index++;
-     }
+@@ -531,15 +529,11 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
+     if (ret)
+         goto out_drop_new_policy;
  
 -    pol->latest_granting = old_pol->latest_granting + 1;
 -    if (!ksu_advance_original_types(db, &old_pol->policydb, old_pol->latest_granting, pol->latest_granting))
@@ -4269,7 +4266,7 @@ index 3aa6a3f7..1815c740 100644
 +bool susfs_is_current_init_domain(void);
  #endif
 diff --git a/kernel/selinux/sepolicy.c b/kernel/selinux/sepolicy.c
-index 6c370623..abdfa133 100644
+index 39c7d9ea..0d3897c4 100644
 --- a/kernel/selinux/sepolicy.c
 +++ b/kernel/selinux/sepolicy.c
 @@ -17,6 +17,11 @@
@@ -4284,7 +4281,7 @@ index 6c370623..abdfa133 100644
  #define KSU_SUPPORT_ADD_TYPE
  
  //////////////////////////////////////////////////////
-@@ -319,6 +324,10 @@ static bool add_rule_raw(struct policydb *db, struct type_datum *src, struct typ
+@@ -296,6 +301,10 @@ static bool add_rule_raw(struct policydb *db, struct type_datum *src, struct typ
                  return false;
          }
  
@@ -4295,7 +4292,7 @@ index 6c370623..abdfa133 100644
          if (invert) {
              if (perm)
                  node->datum.u.data &= ~(1U << (perm->value - 1));
-@@ -736,6 +745,9 @@ static bool add_type(struct policydb *db, const char *type_name, bool attr)
+@@ -713,6 +722,9 @@ static bool add_type(struct policydb *db, const char *type_name, bool attr)
          ebitmap_set_bit(&db->role_val_to_struct[i]->types, value - 1, 1);
      }
  
