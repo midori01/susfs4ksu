@@ -20,15 +20,21 @@ struct st_susfs_sus_path {
 void sus_path_print_help(void){
 	log("    add_sus_path </path/of/file_or_directory>\n");
 	log("      |--> Added path and all its sub-paths will be hidden for umounted app process from several syscalls\n");
-	log("      |--> Please be reminded that if the target path has upper mounts then make sure the proper layer is added, otherwise it may not be effective for the target process.\n");
+	log("      |--> Please be reminded that if the target path has upper mounts then make sure the proper layer is added, otherwise it may not be effective for the target process\n");
 	log("      * Important Notes *\n");
-	log("      - Only effective for umounted process with uid >= 10000\n");
+	log("      - By using sus_path_uid_filter via ksu_susfs tool, users can define which uid can see the sus paths, all root allowed apps can see the sus paths by default\n");
+	log("      - Only effective when both of the following conditions are met:\n");
+	log("        1. Target process with (uid %% 100000) >= 10000\n");
+	log("        2. Target process uid is NOT scoped with sus_path_uid_filter\n");
 	log("\n");
 	log("    add_sus_path_loop </path/of/file_or_directory>\n");
 	log("      |--> The only difference to add_sus_path is that the added sus_path via this cli will be flagged as SUS_PATH again for the app process when it is being spawned by zygote and marked umounted\n");
 	log("      |--> Also it does not check if the path is existed or not, instead it checks for empty string only, so be careful what to add.\n");
 	log("      * Important Notes *\n");
-	log("      - Only effective for umounted process with uid >= 10000\n");
+	log("      - By using sus_path_uid_filter via ksu_susfs tool, users can define which uid can see the sus paths, all root allowed apps can see the sus paths by default\n");
+	log("      - Only effective when both of the following conditions are met:\n");
+	log("        1. Target process with (uid %% 100000) >= 10000\n");
+	log("        2. Target process uid is NOT scoped with sus_path_uid_filter\n");
 	log("\n");
 }
 
