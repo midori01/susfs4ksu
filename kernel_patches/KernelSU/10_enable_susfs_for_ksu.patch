@@ -50,7 +50,7 @@ index 67075a04..0152b180 100644
 +
  # Keep a new line here!! Because someone may append config
 diff --git a/kernel/Kconfig b/kernel/Kconfig
-index 88e22811..76f903ce 100644
+index 88e22811..f5d0dafa 100644
 --- a/kernel/Kconfig
 +++ b/kernel/Kconfig
 @@ -2,7 +2,6 @@ menu "KernelSU"
@@ -61,7 +61,7 @@ index 88e22811..76f903ce 100644
  	default y
  	help
  	  Enable kernel-level root privileges on Android System.
-@@ -35,12 +34,106 @@ config KSU_DISABLE_POLICY
+@@ -35,12 +34,110 @@ config KSU_DISABLE_POLICY
  	  Escalation will always use the default full root profile, and
  	  non-root handling will follow the global umount policy only.
  
@@ -84,10 +84,14 @@ index 88e22811..76f903ce 100644
 +	default y
 +	help
 +	  - Allow hiding the user-defined path and all its sub-paths from various system calls.
++	  - By using sus_path_uid_filter via ksu_susfs tool, users can define which uid can see the sus paths,
++	    all root allowed apps can see the sus paths by default.
 +	  - Use "add_sus_path_loop" instead of "add_sus_path" if the user-defined path is frequently modified.
 +	  - Use with cautious as it may cause performance loss and will be vulnerable to side channel attacks,
-+	  	just disable this feature if it doesn't work for you or you don't need it at all.
-+	  - Effective only on zygote/zygote_next spawned user app process that is marked with TIF_PROC_UMOUNTED.
++	    just disable this feature if it doesn't work for you or you don't need it at all.
++	  - Effective when both of the following conditions are met:
++	    1. Target process with (uid % 100000) >= 10000.
++	    2. Target process uid is NOT scoped with sus_path_uid_filter.
 +
 +config KSU_SUSFS_SUS_MOUNT
 +	bool "Enable to hide suspicious mounts"
@@ -95,7 +99,7 @@ index 88e22811..76f903ce 100644
 +	default y
 +	help
 +	  - Automatically assign fake mnt_id and fake mnt_group_id for mounts mounted by ksu process until
-+	    /sdcard is  decrypted, this is to evade from mnt_id/mnt_group_id gap detections.
++	    /sdcard is decrypted, this is to evade from mnt_id/mnt_group_id gap detections.
 +	  - Allow hiding all sus mounts from /proc/self/[mounts|mountinfo|mountstat] for non-su processes.
 +	  - Effective only on zygote/zygote_next spawned user app process that is marked with TIF_PROC_UMOUNTED.
 +
